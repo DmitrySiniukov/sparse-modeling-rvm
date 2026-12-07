@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import matplotlib.pyplot as plt
 import random
@@ -10,7 +11,9 @@ from rvm_class import RVM_reg
 from svm_reg_class import SVM_reg
 from collections import deque
 from numpy import linalg
-dirData = 'Data/'
+# Resolve the bundled Data/ folder relative to this file, not the caller's
+# working directory. The trailing separator keeps `dirData + name` working.
+dirData = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'Data', '')
 
 eps = 1e-30
 
@@ -144,7 +147,16 @@ def genFriedman3(norm = True):
 
 def genBoston(norm = True):
     eps = 1e-30
-    boston_housing = skdata.load_boston()
+    # Legacy dataset: load_boston() was removed in scikit-learn 1.2 and the data
+    # are not bundled here. Fail clearly instead of downloading a substitute.
+    try:
+        load_boston = skdata.load_boston
+    except (AttributeError, ImportError) as exc:
+        raise ImportError(
+            "genBoston() needs sklearn.datasets.load_boston, which was removed "
+            "in scikit-learn 1.2. The Boston housing data are not bundled with "
+            "this repository and are not downloaded automatically.") from exc
+    boston_housing = load_boston()
     x = boston_housing.data
     y = boston_housing.target
     N = np.shape(x)[0]
@@ -241,13 +253,14 @@ def genData(dataset = "Sinc1", norm = False, N_tr = 100):
         return genWaveform()
     else:
         print("Possible datasets: \n" + \
-                  + "\t Sinc1" + \
-                  + "\t Sinc2" + \
-                  + "\t F1" + \
-                  + "\t F2" + \
-                  + "\t F3" + \
-                  + "\t Boston" + \
-                  + "\t Diabetes" + \
-                  + "\t WAVEFORM" + \
-                  + "\t Banana")
+                  "\t Sinc1" + \
+                  "\t Sinc2" + \
+                  "\t F1" + \
+                  "\t F2" + \
+                  "\t F3" + \
+                  "\t Boston" + \
+                  "\t Diabetes" + \
+                  "\t RiplaySynthetic" + \
+                  "\t WAVEFORM" + \
+                  "\t Banana")
         return -1

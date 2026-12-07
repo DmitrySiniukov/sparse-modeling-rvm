@@ -13,6 +13,10 @@ class ParameterValueError(Exception):
     """ Custom exception raised when a parameter has an invalid value."""
     pass
 
+class UntrainedModelError(Exception):
+    """ Custom exception raised when an untrained model is called to make predictions."""
+    pass
+
 # RVM class
 class RVM_reg:
     """ Relevance Vector Machine (RVM)
@@ -352,14 +356,15 @@ class RVM_reg:
         self.bTrained = True
     
     def pred(self, X):
-        """Predicts the classes for a number of input data
-        
+        """Predicts the outputs for a number of input data
+
         Args:
             X: matrix with input data where each row represents a sample.
-            
+
         Returns:
-            y: A tuple with vector with the predicted class for each input sample
-                and the error variance.
+            y: A tuple (mean, std): the predictive mean for each input sample
+                and the predictive standard deviation
+                sqrt(sigma_squared + phi(x)^T Sigma phi(x)).
             
         Raises:
             UntrainedModelError: Error that occurs when this function is called
@@ -367,7 +372,7 @@ class RVM_reg:
         """
         
         if self.bTrained == False:
-            raise UntrainedModelError("UntrainedModelError: The SVM model has not been trained.")
+            raise UntrainedModelError("UntrainedModelError: The RVM model has not been trained.")
         
         N = X.shape[0]
         K = self.getKernelMatrix(X, training = False)  

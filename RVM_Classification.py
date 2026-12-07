@@ -20,7 +20,8 @@ from sklearn.multiclass import OneVsOneClassifier
 from sklearn.utils.validation import check_X_y
 import data_gen
 import time
-dataDir = "./Data/"
+# Same folder as data_gen.dirData: resolved from this file, not the caller's cwd.
+dataDir = data_gen.dirData
 
 
 # In[2]:
@@ -479,7 +480,8 @@ def sparse_RVM_C(X, t, kernel, kernelParams, update_fn = "DD", max_iter_num = 10
             print(basisInds)
         w_mode = np.zeros(len(alphas[basisInds]))
         usedPhi = Phi[:,basisInds]
-        opt_res = minimize(fun=getLogPosterior, x0=w_mode.reshape((-1,1)), hess=getHessian, method='Newton-CG',                            args=(alphas[basisInds], usedPhi, usedPhi.T, t), jac=True, options=opt_options)
+        # x0 must be 1-D for SciPy >= 1.11; older SciPy flattened the column vector.
+        opt_res = minimize(fun=getLogPosterior, x0=w_mode, hess=getHessian, method='Newton-CG',                            args=(alphas[basisInds], usedPhi, usedPhi.T, t), jac=True, options=opt_options)
 
         w_mode = opt_res.x
         Sigma = np.linalg.inv(getHessian(w_mode, alphas[basisInds], usedPhi, usedPhi.T, t))
@@ -490,8 +492,10 @@ def sparse_RVM_C(X, t, kernel, kernelParams, update_fn = "DD", max_iter_num = 10
         usedPhi_t = usedPhi.T
         for i in range(len(alphas)):
             qi, si = getqiAndsi(Phi,usedPhi,usedPhi_t, alphas,t,w_mode.reshape((-1,1)),Sigma,alpha_threshold,basisInds,i)
-            qVec.append(qi)
-            sVec.append(si)
+            # getqiAndsi returns 1x1 arrays; NumPy >= 2 no longer converts them
+            # implicitly when they are stored in `alphas[i]` below.
+            qVec.append(np.asarray(qi).item())
+            sVec.append(np.asarray(si).item())
         
         # Prune basis functions
 
@@ -546,7 +550,7 @@ def sparse_RVM_C(X, t, kernel, kernelParams, update_fn = "DD", max_iter_num = 10
         print("alphas_res:")
         print(alphas_res.shape)
     w_mode = np.zeros(len(alphas[basisInds]))
-    opt_res = minimize(fun=getLogPosterior, x0=w_mode.reshape((-1,1)), hess=getHessian, method='Newton-CG',                            args=(alphas_res, Phi_res, Phi_res.T, t), jac=True, options=opt_options)
+    opt_res = minimize(fun=getLogPosterior, x0=w_mode, hess=getHessian, method='Newton-CG',                            args=(alphas_res, Phi_res, Phi_res.T, t), jac=True, options=opt_options)
     
     w_res = opt_res.x
         
@@ -621,7 +625,9 @@ def genRipley():
 # In[ ]:
 
 def main():
-    start = time.clock()
+    # time.clock() was removed in Python 3.8; process_time() measures CPU time
+    # like time.clock() did on Unix (and like test_env.ipynb uses).
+    start = time.process_time()
     kernels = [radialKernel]
     kernelParams = [[7.5]]
     kernelTitles = ["radial"]
@@ -630,7 +636,8 @@ def main():
         if dataset == "RiplaySynthetic":
             kernelParams[0] = [3.5]
         else:
-            kernelParams[0] = 0.5
+            # Kernel helpers index params[0]; RVM_Classification.ipynb uses [0.5].
+            kernelParams[0] = [0.5]
         print("Dataset: "+dataset+'\n')
         X_tr, Y_tr, X_ts, Y_ts = fetchDataset(dataset)
         for i in range(len(kernels)):
@@ -638,7 +645,7 @@ def main():
             kernelPars = kernelParams[i]
             print("Kernel type: " + kernelTitles[i])
             X_res, alphas_res, w_res, Phi_res = SSBL_RVM_C(X_tr, Y_tr, kernel, kernelPars, update_fn = "DD", max_iter_num = 3000, opt_max_iter = 100)
-            trainingTime = time.clock() - start
+            trainingTime = time.process_time() - start
             print("Training time: "+ str(trainingTime))
 
             prediction = predict(X_ts, X_res, w_res, kernel, kernelPars)

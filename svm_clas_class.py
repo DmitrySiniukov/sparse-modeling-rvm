@@ -1,4 +1,4 @@
-_author_      = "Dmitry""
+_author_      = "Dmitry"
 
 # Import of the packages
 import numpy as np
