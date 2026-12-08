@@ -1,9 +1,9 @@
 # Relevance vector machines vs. support vector machines in Python
 
-[![tests](https://github.com/DmitrySiniukov/sparse-modeling-rvm/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/DmitrySiniukov/sparse-modeling-rvm/actions/workflows/tests.yml)
+[![tests](https://github.com/dsiniukov/sparse-modeling-rvm/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/dsiniukov/sparse-modeling-rvm/actions/workflows/tests.yml)
 [![python](https://img.shields.io/badge/python-3.11%20%7C%203.14-blue)](.github/workflows/tests.yml)
 
-This repository contains NumPy/SciPy implementations of relevance vector machines (RVMs) and support vector machines (SVMs), written from scratch for regression and binary classification. It also keeps the experiments used to compare the two. Dmitry Siniukov, Daniel Persson Proos, Borja Rodriguez Galvez and Matthaios Stylianidis wrote the code in 2017–2018.
+This repository contains NumPy/SciPy implementations of relevance vector machines (RVMs) and support vector machines (SVMs), written from scratch for regression and binary classification. It also keeps the experiments used to compare the two. Dmytro Siniukov, Daniel Persson Proos, Borja Rodriguez Galvez and Matthaios Stylianidis wrote the code in 2017–2018.
 
 Both models predict with the same kernel expansion, y(x) = Σₙ wₙ k(x, xₙ) + b. They differ in how they make it sparse:
 
@@ -43,7 +43,7 @@ Both models predict with the same kernel expansion, y(x) = Σₙ wₙ k(x, xₙ)
 ## Setup
 
 ```bash
-git clone https://github.com/DmitrySiniukov/sparse-modeling-rvm.git
+git clone https://github.com/dsiniukov/sparse-modeling-rvm.git
 cd sparse-modeling-rvm
 python3 -m venv .venv
 source .venv/bin/activate
